@@ -3,6 +3,12 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import pkg from './package.json' with { type: 'json' };
 import { getContentSecurityPolicy } from './src/lib/csp';
 
+// PRIZM: build DATABASE_URL from the PG* variables Cloudways Velocity provides, when it isn't set
+if (!process.env.DATABASE_URL && process.env.PGHOST && process.env.PGDATABASE) {
+  const { PGUSER = '', PGPASSWORD = '', PGHOST, PGPORT = '5432', PGDATABASE } = process.env;
+  process.env.DATABASE_URL = `postgresql://${encodeURIComponent(PGUSER)}:${encodeURIComponent(PGPASSWORD)}@${PGHOST}:${PGPORT}/${PGDATABASE}`;
+}
+
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const TRACKER_SCRIPT = '/script.js';
